@@ -17,6 +17,13 @@ Hermes was created and is currently maintained by HashiCorp Labs, a small team i
 
 ### Google
 
+Hermes supports two authentication modes:
+
+1. **Google Workspace Mode** (recommended for organizations): Full integration with Google Workspace including directory search and group approvals
+2. **Individual Google Account Mode**: Works with any Google account without requiring Google Workspace
+
+#### Option 1: Google Workspace Setup
+
 1. Sign up for a [Google Workspace](https://workspace.google.com/) account.
 
 1. [Create a Google Cloud project](https://developers.google.com/workspace/guides/create-project).
@@ -31,9 +38,23 @@ Hermes was created and is currently maintained by HashiCorp Labs, a small team i
    - Also, to enable searching for users, the Google Workspace domain admin needs to enable external directory sharing. See more details: https://support.google.com/a/answer/6343701
      - Select Directory Setting >Sharing setting section > Contact sharing > Enable contact sharing
 
+#### Option 2: Individual Google Account Setup
+
+1. [Create a Google Cloud project](https://developers.google.com/workspace/guides/create-project).
+
+1. Enable the following APIs:
+
+   - Google Docs API
+   - Google Drive API
+   - Gmail API (optional, for email notifications)
+   - People API
+
+#### Common Setup for Both Options
+
 1. [Configure the OAuth consent screen](https://developers.google.com/workspace/guides/configure-oauth-consent) for the application in GCP project.
 
-   - Enter a domain name in the “Authorized domains” section that Hermes may use. Example, mycompany.com
+   - For Google Workspace mode: Enter your domain name in the "Authorized domains" section (e.g., mycompany.com)
+   - For individual accounts: You can skip the authorized domains or use your personal domain
    - Add scopes:
      - `https://www.googleapis.com/auth/drive.readonly`
 
@@ -152,6 +173,34 @@ NOTE: when not using a Google service account, this will automatically open a br
 1. Configure the service account in the `auth` block under the `google_workspace` config block.
 
 1. If enabling group approvals, add the `https://www.googleapis.com/auth/admin.directory.group.readonly` role to the service user configured as the `subject` in the `auth` block (from previous step).
+
+## Authentication Modes
+
+Hermes supports two authentication modes to accommodate different organizational setups:
+
+### Google Workspace Mode
+
+- **Best for:** Organizations with Google Workspace
+- **Features:**
+  - Directory-based user search
+  - Google Groups for approvals
+  - Domain-wide document sharing
+  - Administrative controls
+- **Configuration:** Set the `domain` field in the `google_workspace` config block
+- **User Management:** Automatic via Google Workspace directory
+
+### Individual Google Account Mode
+
+- **Best for:** Personal use, small teams, or organizations without Google Workspace
+- **Features:**
+  - Manual user entry by email
+  - Individual document sharing
+  - Works with any Google account
+  - Simplified setup
+- **Configuration:** Leave the `domain` field empty or unset in the `google_workspace` config block
+- **User Management:** Manual entry of reviewer email addresses
+
+**Note:** Some features like Google Groups for approvals require Google Workspace mode. Individual account mode focuses on core document management and review functionality.
 
 ## Architecture
 

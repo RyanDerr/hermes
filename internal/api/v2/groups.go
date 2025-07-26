@@ -47,11 +47,12 @@ func GroupsHandler(srv server.Server) http.Handler {
 			return
 		}
 
-		// Respond with error if group approvals are not enabled.
+		// Respond with error if group approvals are not enabled or no domain configured.
 		if srv.Config.GoogleWorkspace.GroupApprovals == nil ||
-			!srv.Config.GoogleWorkspace.GroupApprovals.Enabled {
+			!srv.Config.GoogleWorkspace.GroupApprovals.Enabled ||
+			srv.Config.GoogleWorkspace.Domain == "" {
 			http.Error(w,
-				"Group approvals have not been enabled", http.StatusUnprocessableEntity)
+				"Group approvals require Google Workspace domain configuration", http.StatusUnprocessableEntity)
 			return
 		}
 

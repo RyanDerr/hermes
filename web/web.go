@@ -65,6 +65,7 @@ type ConfigResponse struct {
 	GoogleOAuth2ClientID     string          `json:"google_oauth2_client_id"`
 	GoogleOAuth2HD           string          `json:"google_oauth2_hd"`
 	GroupApprovals           bool            `json:"group_approvals"`
+	HasWorkspaceDomain       bool            `json:"has_workspace_domain"`
 	JiraURL                  string          `json:"jira_url"`
 	ShortLinkBaseURL         string          `json:"short_link_base_url"`
 	SkipGoogleAuth           bool            `json:"skip_google_auth"`
@@ -128,6 +129,9 @@ func ConfigHandler(
 			groupApprovals = true
 		}
 
+		// Determine if we're running in Google Workspace mode or individual account mode
+		hasWorkspaceDomain := cfg.GoogleWorkspace.Domain != ""
+
 		// Set JiraURL if enabled in the config.
 		jiraURL := ""
 		if cfg.Jira != nil && cfg.Jira.Enabled {
@@ -145,6 +149,7 @@ func ConfigHandler(
 			GoogleOAuth2ClientID:     cfg.GoogleWorkspace.OAuth2.ClientID,
 			GoogleOAuth2HD:           cfg.GoogleWorkspace.OAuth2.HD,
 			GroupApprovals:           groupApprovals,
+			HasWorkspaceDomain:       hasWorkspaceDomain,
 			JiraURL:                  jiraURL,
 			ShortLinkBaseURL:         shortLinkBaseURL,
 			SkipGoogleAuth:           skipGoogleAuth,

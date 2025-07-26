@@ -114,7 +114,7 @@ func NewFRD(f *drive.File, s *gw.Service, allFolders []string) (*FRD, error) {
 
 		resp, err := s.People.SearchDirectoryPeople().Query(o).
 			ReadMask("photos").
-			Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE").
+			Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE,DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT").
 			Do()
 		if err != nil {
 			return nil, fmt.Errorf(

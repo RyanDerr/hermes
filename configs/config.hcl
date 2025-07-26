@@ -116,8 +116,10 @@ google_workspace {
   // docs_folder contains all published documents in a flat structure.
   docs_folder = "my-docs-folder-id"
 
-  // domain is the Google Workspace domain (e.g., "hashicorp.com").
-  domain = "your-domain-dot-com"
+    // domain is the Google Workspace domain (e.g., "hashicorp.com").
+  // Optional - if not provided, Hermes will work with individual Google accounts
+  // without requiring a Google Workspace organization.
+  domain = "my-domain.com"
 
   // drafts_folder contains all draft documents.
   drafts_folder = "my-drafts-folder-id"
@@ -146,6 +148,7 @@ google_workspace {
 
   // auth is the configuration for interacting with Google Workspace using a
   // service account.
+  // Optional - if not provided, Hermes will use OAuth2 for individual Google accounts.
   // auth {
   //   client_email        = ""
   //   create_docs_as_user = true
@@ -153,6 +156,14 @@ google_workspace {
   //   subject             = ""
   //   token_url           = "https://oauth2.googleapis.com/token"
   // }
+
+  // oauth2 is the configuration for OAuth2 authentication with individual Google accounts.
+  // This is the primary authentication method when not using Google Workspace.
+  oauth2 {
+    client_id = ""
+    hd = ""  // Optional: restrict to specific domain
+    redirect_uri = ""
+  }
 
   // oauth2 is the configuration used to authenticate users via Google.
   oauth2 {

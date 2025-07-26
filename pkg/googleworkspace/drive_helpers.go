@@ -395,6 +395,20 @@ func (s *Service) ShareFileWithDomain(
 	return nil
 }
 
+// ShareFileWithUsers shares a Google Drive file with multiple users individually.
+// This is useful when not using Google Workspace domain sharing.
+func (s *Service) ShareFileWithUsers(
+	fileID string, emails []string, role string) error {
+
+	for _, email := range emails {
+		err := s.ShareFile(fileID, email, role)
+		if err != nil {
+			return fmt.Errorf("error sharing file with user %s: %w", email, err)
+		}
+	}
+	return nil
+}
+
 // ListPermissions lists permissions for a Google Drive file.
 func (s *Service) ListPermissions(fileID string) ([]*drive.Permission, error) {
 	var permissions []*drive.Permission

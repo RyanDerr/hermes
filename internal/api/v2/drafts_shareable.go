@@ -118,7 +118,7 @@ func draftsShareableHandler(
 			return
 		}
 
-		// Find out if the draft is already shared with the domain.
+		// Find out if the draft is already shared with the domain (if domain is configured).
 		perms, err := goog.ListPermissions(docID)
 		if err != nil {
 			l.Error("error listing Google Drive permissions",
@@ -133,26 +133,32 @@ func draftsShareableHandler(
 			return
 		}
 		alreadySharedPermIDs := []string{}
-		for _, p := range perms {
-			isInherited := false
-			for _, pd := range p.PermissionDetails {
-				if pd.Inherited {
-					isInherited = true
+		// Only check domain sharing if domain is configured
+		if cfg.GoogleWorkspace.Domain != "" {
+			for _, p := range perms {
+				isInherited := false
+				for _, pd := range p.PermissionDetails {
+					if pd.Inherited {
+						isInherited = true
+					}
 				}
-			}
-			if p.Domain == cfg.GoogleWorkspace.Domain &&
-				p.Role == "commenter" &&
-				!isInherited {
-				alreadySharedPermIDs = append(alreadySharedPermIDs, p.Id)
+				if p.Domain == cfg.GoogleWorkspace.Domain &&
+					p.Role == "commenter" &&
+					!isInherited {
+					alreadySharedPermIDs = append(alreadySharedPermIDs, p.Id)
+				}
 			}
 		}
 
 		// Update file permissions, if necessary.
 		if *req.IsShareable {
-			if len(alreadySharedPermIDs) == 0 {
+			// Only share with domain if domain is configured
+			if cfg.GoogleWorkspace.Domain != "" && len(alreadySharedPermIDs) == 0 {
 				// File is not already shared with domain, so share it.
 				goog.ShareFileWithDomain(docID, cfg.GoogleWorkspace.Domain, "commenter")
 			}
+			// Note: When domain is not configured, shareable drafts work through
+			// individual sharing in the review process
 		} else {
 			for _, id := range alreadySharedPermIDs {
 				// File is already shared with domain, so remove the permission.

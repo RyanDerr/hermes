@@ -214,7 +214,8 @@ type GoogleWorkspace struct {
 	DocsFolder string `hcl:"docs_folder"`
 
 	// Domain is the Google Workspace domain (e.g., "hashicorp.com").
-	Domain string `hcl:"domain"`
+	// Optional - if not provided, Hermes will work with individual Google accounts.
+	Domain string `hcl:"domain,optional"`
 
 	// DraftsFolder is the folder that contains all document drafts.
 	DraftsFolder string `hcl:"drafts_folder"`

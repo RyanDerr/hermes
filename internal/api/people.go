@@ -44,13 +44,19 @@ func PeopleDataHandler(
 				// This may be expanded based on use case
 				// in the future
 				ReadMask("emailAddresses,names,photos").
-				Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE").
+				// Try domain profile first, fall back to contacts if no domain
+				Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE,DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT").
 				Do()
 			if err != nil {
 				log.Error("error searching people directory", "error", err)
 				http.Error(w, fmt.Sprintf("Error searching people directory: %q", err),
 					http.StatusInternalServerError)
 				return
+			}
+
+			// If no users found and query looks like an email, create a manual entry
+			if len(users.People) == 0 && emailRegex.MatchString(req.Query) {
+				users.People = []*people.Person{CreateManualPerson(req.Query)}
 			}
 
 			// Write response.
@@ -78,13 +84,18 @@ func PeopleDataHandler(
 					result, err := s.People.SearchDirectoryPeople().
 						Query(email).
 						ReadMask("emailAddresses,names,photos").
-						Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE").
+						Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE,DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT").
 						Do()
 
 					if err == nil && len(result.People) > 0 {
 						people = append(people, result.People[0])
 					} else {
-						log.Warn("Email lookup miss", "error", err)
+						// If search failed and email looks valid, create manual entry
+						if emailRegex.MatchString(email) {
+							people = append(people, CreateManualPerson(email))
+						} else {
+							log.Warn("Email lookup miss", "error", err, "email", email)
+						}
 					}
 				}
 

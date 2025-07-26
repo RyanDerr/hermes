@@ -31,7 +31,8 @@ func (s *Service) SearchPeople(
 	for {
 		call = s.People.SearchDirectoryPeople().Query(query).
 			ReadMask(readMask).
-			Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE")
+			// Try domain profile first, fall back to contacts
+			Sources("DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE,DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT")
 
 		if nextPageToken != "" {
 			call = call.PageToken(nextPageToken)

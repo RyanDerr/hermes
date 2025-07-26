@@ -248,7 +248,6 @@ func (c *Command) Run(args []string) int {
 		cfg.Algolia.SearchAPIKey:            "Algolia Search API Key is required",
 		cfg.BaseURL:                         "Base URL is required",
 		cfg.GoogleWorkspace.DocsFolder:      "Google Workspace Docs Folder is required",
-		cfg.GoogleWorkspace.Domain:          "Google Workspace Domain is required",
 		cfg.GoogleWorkspace.DraftsFolder:    "Google Workspace Drafts Folder is required",
 		cfg.GoogleWorkspace.ShortcutsFolder: "Google Workspace Shortcuts Folder is required",
 	}
@@ -257,6 +256,11 @@ func (c *Command) Run(args []string) int {
 			c.UI.Error(fmt.Sprintf("error initializing server: %s", msg))
 			return 1
 		}
+	}
+
+	// Google Workspace Domain is optional - only required for workspace-based features
+	if cfg.GoogleWorkspace.Domain == "" {
+		c.UI.Info("Google Workspace Domain not configured - running in individual Google account mode")
 	}
 
 	// Initialize Algolia search client.
